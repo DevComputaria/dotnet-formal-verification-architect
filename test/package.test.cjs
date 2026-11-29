@@ -29,7 +29,7 @@ function checkCopy(dir) {
 test('os dois clientes recebem a mesma skill', () => checkCopy(path.join(root, mirror)));
 
 test('o tarball instala em ambos os escopos e permite reinstalação', t => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-npm-'));
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'formal-npm-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args],
     { cwd: root, encoding: 'utf8' });
@@ -41,7 +41,7 @@ test('o tarball instala em ambos os escopos e permite reinstalação', t => {
   const cli = path.join(consumer, 'node_modules', '@devcomputaria', name, 'bin/install.cjs');
   assert.ok(fs.existsSync(path.join(consumer, 'node_modules/.bin', name + (process.platform === 'win32' ? '.cmd' : ''))));
   const run = (...args) => execFileSync(process.execPath, [cli, ...args],
-    { cwd: consumer, env: { ...process.env, HOME: tmp, USERPROFILE: tmp }, stdio: 'pipe' });
+    { cwd: consumer, env: { ...process.env, HOME: tmp, USERPROFILE: tmp }, stdio: 'inherit' });
   assert.ok(!fs.existsSync(path.join(consumer, '.github')));
   run();
   run('--scope', 'repo', '--target-path', consumer);
