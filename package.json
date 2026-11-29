@@ -16,7 +16,7 @@
     "bin/install.cjs",
     ".github/skills/dotnet-formal-verification-architect",
     ".github/instructions/formal-verification.instructions.md",
-    "docs/testes.md"
+    "docs/*.md"
   ],
   "scripts": {
     "test": "node --test test/package.test.cjs"

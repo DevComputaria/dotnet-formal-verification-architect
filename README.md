@@ -2,6 +2,14 @@
 
 Skill em português para GitHub Copilot e Claude Code. Analisa fronteiras em projetos .NET, orienta a extração do núcleo puro e escolhe a ferramenta pelo tipo de propriedade. Cada resultado remete à propriedade, ao código verificado e aos limites da verificação.
 
+## Documentação
+
+- [Visão geral](docs/visao-geral.md) — da triagem de fronteiras à propriedade verificável.
+- [Evidência](docs/evidencia.md) — como classificar o método, registrar o resultado e preencher a ficha.
+- [Adoção](docs/adocao.md) — como introduzir o método em uma solução existente.
+- [Limites](docs/limites.md) — como interpretar o alcance de cada ferramenta.
+- [Testes da skill](docs/testes.md) — como avaliar a distribuição, os agentes e os exemplos.
+
 ## Instalação pelo GitHub Packages
 
 Requer Node.js 22 ou superior. Configure o escopo e autentique o npm com seu usuário GitHub e um personal access token (classic) com `read:packages` e acesso de leitura ao pacote. Digite o token no prompt de senha.
