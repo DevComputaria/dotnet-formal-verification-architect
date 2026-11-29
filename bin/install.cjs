@@ -8,6 +8,16 @@ const name = 'dotnet-formal-verification-architect';
 const base = path.resolve(__dirname, '..');
 const instructions = '.github/instructions/formal-verification.instructions.md';
 
+function copySkill(source, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    const from = path.join(source, entry.name);
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) copySkill(from, to);
+    else fs.copyFileSync(from, to);
+  }
+}
+
 function install() {
   const { values } = parseArgs({ options: {
     scope: { type: 'string', default: 'repo' },
@@ -26,7 +36,7 @@ function install() {
   for (const parent of [user ? '.copilot' : '.github', '.claude']) {
     const dest = path.join(root, parent, 'skills', name);
     if (!fs.existsSync(dest) || fs.realpathSync(dest) !== fs.realpathSync(source)) {
-      fs.cpSync(source, dest, { recursive: true });
+      copySkill(source, dest);
     }
   }
   if (!user && root !== fs.realpathSync(base)) {
