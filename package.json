@@ -1,19 +1,27 @@
 {
   "name": "@devcomputaria/dotnet-formal-verification-architect",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skill de verificação formal para .NET com TLA+, Lean 4, FsCheck e Microsoft Coyote",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DevComputaria/dotnet-formal-verification-architect.git"
   },
-  "engines": { "node": ">=22" },
-  "bin": { "dotnet-formal-verification-architect": "bin/install.cjs" },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "dotnet-formal-verification-architect": "bin/install.cjs"
+  },
   "files": [
     "bin/install.cjs",
     ".github/skills/dotnet-formal-verification-architect",
     ".github/instructions/formal-verification.instructions.md",
     "docs/testes.md"
   ],
-  "scripts": { "test": "node --test test/package.test.cjs" },
-  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+  "scripts": {
+    "test": "node --test test/package.test.cjs"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
 }
