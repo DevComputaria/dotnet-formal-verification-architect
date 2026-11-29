@@ -21,3 +21,5 @@ Como material de formação, a palestra do canal .NET aborda property-based test
 ## Exemplo
 
 Para inserir uma chave, verifique simultaneamente ordem e multiplicidade. Para uma máquina finita, teste todas as linhas da tabela extraída do Lean e depois sequências com FsCheck. [Inserção ordenada](../templates/examples/ordering/README.md) · [Oráculo executável](../templates/generic-core/README.md)
+
+Ao usar um oráculo Lean, compare também erros e resultados intermediários. Por exemplo, rejeitar start em empty ainda respeitaria a restrição sobre como chegar a ready, mas diverge da transição prevista para loading. O teste diferencial deve falhar nesse par.

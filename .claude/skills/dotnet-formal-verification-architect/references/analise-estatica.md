@@ -45,3 +45,11 @@ dotnet_diagnostic.CA2208.severity = error
 Para CSharpier, crie um manifesto local com `dotnet new tool-manifest` se a solução ainda não tiver um, instale com `dotnet tool install csharpier` e versione o manifesto. Nos demais ambientes use `dotnet tool restore`. A CLI atual formata com `dotnet csharpier format .` e verifica com `dotnet csharpier check .`. Para equipes que adotam o formatador do SDK, execute `dotnet format MinhaSolucao.sln --verify-no-changes`. Escolha um responsável pelo whitespace para evitar alterações concorrentes dos formatadores. [Opções de análise](https://learn.microsoft.com/dotnet/core/project-sdk/msbuild-props#analysislevel) · [CSharpier](https://csharpier.com/docs/CLI)
 
 Quando faltar cobertura específica, consulte Meziantou.Analyzer, ErrorProne.NET ou SecurityCodeScan e confira manutenção, compatibilidade com o SDK e sobreposição de diagnósticos na versão candidata. [Catálogo de analyzers](https://github.com/Cybermaxs/awesome-analyzers)
+
+## Objetivo e alcance dos diagnósticos
+
+| Objetivo | Regra ou verificação | O que observar |
+|---|---|---|
+| Núcleo sem I/O | Analyzer de chamadas proibidas em FormalCore e revisão das chamadas indiretas | CA2000 identifica recursos descartáveis que podem ficar sem descarte. Um arquivo lido e fechado corretamente ainda introduz I/O. |
+| Tipos exatos | Gate textual de float/double nos arquivos marcados | Examine também as conversões e os tipos usados por dependências. |
+| Pureza | CA1822 e revisão de campos estáticos mutáveis, relógio e aleatoriedade | CA1822 sugere tornar estáticos membros que dispensam dados da instância. Um método estático ainda pode ter efeitos. |
