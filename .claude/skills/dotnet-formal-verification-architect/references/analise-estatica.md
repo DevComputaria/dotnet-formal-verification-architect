@@ -1,0 +1,41 @@
+# Análise estática e formatação de C#
+
+Use diagnósticos Roslyn no build para dar feedback por arquivo e linha. Para o núcleo financeiro, associe cada regra ao risco que ela cobre. A ausência de diagnósticos tem um alcance diferente de um teorema sobre conservação de saldo ou de uma exploração de agendamentos.
+
+| Ferramenta | Quando usar | Como avaliar o resultado |
+|---|---|---|
+| .NET Analyzers (CA) | Regras do SDK para qualidade, desempenho e uso de APIs | Fixe o SDK e ajuste as severidades CA relevantes. [Visão geral](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview) |
+| Roslynator | Análises adicionais e correções para padrões C# | Compare diagnósticos RCS com os já emitidos pelo SDK. [Projeto](https://github.com/dotnet/roslynator) |
+| StyleCop.Analyzers | Convenções de nomenclatura, organização e documentação | Habilite as regras SA acordadas pela equipe. [Projeto](https://github.com/DotNetAnalyzers/StyleCopAnalyzers) |
+| SonarAnalyzer.CSharp | Bugs, complexidade e diagnósticos de segurança | Revise cada ocorrência. O pacote roda no build. Consulte a licença da versão adotada. [Pacote](https://www.nuget.org/packages/SonarAnalyzer.CSharp) |
+| CSharpier | Formatação uniforme por impressor opinativo | Fixe a versão da ferramenta e aplique o mesmo comando localmente e no CI. [CLI](https://csharpier.com/docs/CLI) |
+| dotnet format | Formatação e correções disponíveis conforme a configuração da solução | Use os subcomandos whitespace, style ou analyzers para delimitar a alteração. [CLI do SDK](https://learn.microsoft.com/dotnet/core/tools/dotnet-format) |
+
+## Exemplo optativo por solução
+
+Em projetos SDK recentes, use Directory.Build.props para padronizar a análise e .editorconfig para promover diagnósticos individuais. Em projetos com Central Package Management, mantenha a versão de Roslynator em Directory.Packages.props. O exemplo abaixo usa versionamento direto.
+
+```xml
+<Project>
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Roslynator.Analyzers" Version="4.15.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
+```
+
+Por exemplo, para falhar o build quando um argumento é passado incorretamente a uma exceção de argumento, configure a regra CA2208 e execute `dotnet build`.
+
+```ini
+[*.cs]
+dotnet_diagnostic.CA2208.severity = error
+```
+
+Para CSharpier, crie um manifesto local com `dotnet new tool-manifest` se a solução ainda não tiver um, instale com `dotnet tool install csharpier` e versione o manifesto. Nos demais ambientes use `dotnet tool restore`. A CLI atual formata com `dotnet csharpier format .` e verifica com `dotnet csharpier check .`. Para equipes que adotam o formatador do SDK, execute `dotnet format MinhaSolucao.sln --verify-no-changes`. Escolha um responsável pelo whitespace para evitar alterações concorrentes dos formatadores. [Opções de análise](https://learn.microsoft.com/dotnet/core/project-sdk/msbuild-props#analysislevel) · [CSharpier](https://csharpier.com/docs/CLI)
+
+Quando faltar cobertura específica, consulte Meziantou.Analyzer, ErrorProne.NET ou SecurityCodeScan e confira manutenção, compatibilidade com o SDK e sobreposição de diagnósticos na versão candidata. [Catálogo de analyzers](https://github.com/Cybermaxs/awesome-analyzers)

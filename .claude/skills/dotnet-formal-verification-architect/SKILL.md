@@ -1,6 +1,6 @@
 ---
 name: dotnet-formal-verification-architect
-description: Use ao modelar protocolos distribuídos em TLA+, provar regras financeiras em Lean 4 ou validar código .NET com FsCheck e Microsoft Coyote. Inclui triagem de fronteiras, exemplos executáveis e gates de CI.
+description: Use ao modelar protocolos distribuídos em TLA+, provar regras financeiras em Lean 4 ou validar código .NET com FsCheck e Microsoft Coyote. Orienta também provas sobre CIL com LeanCIL, geração de C# com Dafny e análise estática com Roslyn.
 ---
 
 # Verificação formal de sistemas .NET
@@ -16,6 +16,8 @@ description: Use ao modelar protocolos distribuídos em TLA+, provar regras fina
 | Uma transição ou cálculo preserva o invariante? | [Lean 4](references/lean4-guide.md) | Especificação, função executável e teorema compilado |
 | O código C# concorda com o modelo? | [FsCheck](references/fscheck-guide.md) | Propriedade sobre o núcleo real, gerador e contraexemplo reduzido |
 | Dois handlers locais podem disputar o mesmo recurso? | [Coyote](references/coyote-guide.md) | Assemblies instrumentados, cenário e resultado da exploração |
+| Qual propriedade consigo provar sobre o método compilado, ou gerar a partir de contratos? | [LeanCIL e Dafny](references/leancil-guide.md) | Assembly vinculado ao teorema ou programa Dafny verificado e compilado para C# |
+| Como integrar diagnósticos de C# ao build? | [Roslyn e formatadores](references/analise-estatica.md) | IDs de diagnósticos, severidades e resultado do build |
 
 5. Use [os templates](templates/) como exemplo integrado. Ao aplicar a um serviço, aponte as referências de projeto para a implementação usada em produção. Preserve o exemplo original na pasta da skill.
 6. Execute os gates relevantes e registre hipóteses, limites da exploração, versões e comandos. Para CI e adoção gradual, siga o [playbook](references/cicd-playbook.md).
