@@ -114,6 +114,7 @@ def main():
         return
     report = scan(args.root)
     if args.format == "json":
+        sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return
     print("# Triagem de arquitetura .NET\n")
