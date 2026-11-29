@@ -1,0 +1,8 @@
+name = "CoreFinancial"
+version = "0.1.0"
+defaultTargets = ["CoreSpec", "oracle"]
+[[lean_lib]]
+name = "CoreSpec"
+[[lean_exe]]
+name = "oracle"
+root = "Oracle"

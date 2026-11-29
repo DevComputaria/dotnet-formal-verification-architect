@@ -1,0 +1,47 @@
+name: Verificação formal .NET
+on:
+  pull_request:
+    branches: [main, develop]
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Auditar fontes
+        run: bash .github/skills/dotnet-formal-verification-architect/scripts/audit_formal_gates.sh
+      - name: Instalar elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compilar provas e verificar tabela de decisão
+        working-directory: formal/lean
+        run: |
+          lake build
+          lake exe oracle > "$RUNNER_TEMP/transitions.json"
+          diff -u transitions.json "$RUNNER_TEMP/transitions.json"
+      - name: Verificar protocolo
+        working-directory: formal/tla
+        run: |
+          curl -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o tla2tools.jar
+          echo '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  tla2tools.jar' | sha256sum -c -
+          java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config SettlementProtocol.cfg SettlementProtocol.tla
+      - name: Testar propriedades
+        run: dotnet test tests/PropertyTests -c Release
+      - name: Instrumentar assemblies e explorar concorrência
+        run: |
+          dotnet tool install --tool-path "$RUNNER_TEMP/coyote" Microsoft.Coyote.CLI --version 1.7.11
+          dotnet build tests/ConcurrencyTests -c Release
+          out=tests/ConcurrencyTests/bin/Release/net8.0
+          "$RUNNER_TEMP/coyote/coyote" rewrite "$out/Settlement.dll"
+          "$RUNNER_TEMP/coyote/coyote" rewrite "$out/ConcurrencyTests.dll"
+          dotnet test tests/ConcurrencyTests -c Release --no-build
