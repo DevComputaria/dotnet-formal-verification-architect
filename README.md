@@ -2,7 +2,24 @@
 
 Skill em português para GitHub Copilot e Claude Code. O exemplo acompanha uma liquidação desde a entrega duplicada de uma mensagem até a decisão de estado e a atualização de saldo.
 
-## Instalação
+## Instalação pelo GitHub Packages
+
+Requer Node.js 22 ou superior. Configure o escopo e autentique o npm com seu usuário GitHub e um personal access token (classic) com `read:packages` e acesso de leitura ao pacote. Digite o token no prompt de senha.
+
+```bash
+npm config set @devcomputaria:registry https://npm.pkg.github.com --location=user
+npm login --scope=@devcomputaria --registry=https://npm.pkg.github.com --auth-type=legacy
+npm install --save-dev @devcomputaria/dotnet-formal-verification-architect
+npx dotnet-formal-verification-architect --scope repo
+```
+
+Execute os comandos na raiz da solução. O CLI copia a skill para os dois agentes. Para instalar no perfil, use `npx dotnet-formal-verification-architect --scope user`. A instalação da dependência npm só disponibiliza o CLI. [Autenticação no GitHub Packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
+
+### Manutenção e publicação
+
+Execute `npm test` para testar o tarball. Para uma nova versão a partir da main atualizada, use `npm version patch` (ou minor/major) e envie o commit e sua tag com `git push --follow-tags origin main`. O workflow valida o pacote em Linux e Windows, confere a versão da tag, publica usando o GITHUB_TOKEN e instala a versão publicada. O escopo npm usa o nome da organização em minúsculas. [Estratégia de testes da skill](docs/testes.md)
+
+## Instalação pelos scripts
 
 Extraia o ZIP em uma pasta e rode um instalador a partir dela. O diretório de destino deve existir. A instalação atualiza os arquivos da skill com o mesmo nome. O escopo de repositório também copia as instruções por extensão do Copilot.
 

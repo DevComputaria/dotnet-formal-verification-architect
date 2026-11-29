@@ -1,0 +1,51 @@
+name: Pacote npm
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+
+  publish:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@devcomputaria'
+      - name: Conferir versão da tag
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Instalar a versão publicada em diretório vazio
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --no-audit --no-fund "@devcomputaria/dotnet-formal-verification-architect@${GITHUB_REF_NAME#v}"
+          ./node_modules/.bin/dotnet-formal-verification-architect
+          cmp .github/skills/dotnet-formal-verification-architect/SKILL.md .claude/skills/dotnet-formal-verification-architect/SKILL.md
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
