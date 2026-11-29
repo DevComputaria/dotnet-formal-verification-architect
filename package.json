@@ -1,6 +1,6 @@
 {
   "name": "@devcomputaria/dotnet-formal-verification-architect",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Triagem de fronteiras e verificação de propriedades em projetos .NET com evidência rastreável",
   "repository": {
     "type": "git",
