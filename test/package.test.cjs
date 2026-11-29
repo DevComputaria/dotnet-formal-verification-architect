@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const name = 'dotnet-formal-verification-architect';
@@ -40,8 +40,15 @@ test('o tarball instala em ambos os escopos e permite reinstalação', t => {
   npm('install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-save', '--prefix', consumer, tarball);
   const cli = path.join(consumer, 'node_modules', '@devcomputaria', name, 'bin/install.cjs');
   assert.ok(fs.existsSync(path.join(consumer, 'node_modules/.bin', name + (process.platform === 'win32' ? '.cmd' : ''))));
-  const run = (...args) => execFileSync(process.execPath, [cli, ...args],
-    { cwd: consumer, env: { ...process.env, HOME: tmp, USERPROFILE: tmp }, stdio: 'inherit' });
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [cli, ...args], {
+      cwd: consumer, env: { ...process.env, HOME: tmp, USERPROFILE: tmp }, encoding: 'utf8'
+    });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, JSON.stringify({
+      args, status: result.status, signal: result.signal, stderr: result.stderr, stdout: result.stdout
+    }));
+  };
   assert.ok(!fs.existsSync(path.join(consumer, '.github')));
   run();
   run('--scope', 'repo', '--target-path', consumer);
