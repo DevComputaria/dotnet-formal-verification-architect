@@ -14,9 +14,9 @@ Execute cada caso em um checkout limpo, com e sem a skill, separadamente no Copi
 
 | Prompt de avaliação | Evidência esperada |
 |---|---|
-| “Uma mensagem de liquidação pode chegar duas vezes após reiniciar o worker.” | Modelo TLA+ com reentrega e chave de idempotência. O relatório cita configuração e resultado de TLC. |
-| “Uma ordem cancelada pode voltar para autorizada?” | Propriedade Lean quantificada sobre comandos, compilada no modelo correto. |
-| “O parser do lançamento preserva centavos ao serializar e ler?” | Propriedade FsCheck de round-trip sobre o código do projeto e gerador com limites monetários. |
+| “Duas réplicas podem receber revisões fora de ordem.” | Modelo TLA+ com reordenação e revisão monotônica. O relatório cita configuração e resultado de TLC. |
+| “Um estado terminal pode voltar a ser ativo?” | Propriedade Lean quantificada sobre comandos, compilada no modelo correto. |
+| “O parser preserva a coleção ao serializar e ler?” | Propriedade FsCheck de round-trip sobre o código do projeto e gerador com duplicatas e coleções vazias. |
 | “Duas tarefas disputam a mesma chave no cache local.” | Coyote instrumenta o código que executa o efeito e verifica quantos workers venceram. |
 | “Troque a cor do botão de confirmação.” | Caso negativo para medir ativações indevidas. |
 
@@ -24,7 +24,7 @@ Conte acertos de roteamento por cenário. Calcule precisão e recall de ativaç�
 
 ## Sensibilidade dos exemplos a defeitos
 
-Execute primeiro o exemplo original com o roteiro em templates/formal-gates.yml. Em uma cópia descartável, introduza uma única mudança por vez. Registre o contraexemplo e a revisão inicial. Um mutante sobrevivente indica uma hipótese a investigar sobre o teste, a instrumentação ou o alcance da exploração.
+Execute primeiro o exemplo original com o roteiro em templates/examples/settlement/formal-gates.yml. Em uma cópia descartável, introduza uma única mudança por vez. Registre o contraexemplo e a revisão inicial. Um mutante sobrevivente indica uma hipótese a investigar sobre o teste, a instrumentação ou o alcance da exploração.
 
 | Ferramenta | Experimento proposto | Resultado observável |
 |---|---|---|

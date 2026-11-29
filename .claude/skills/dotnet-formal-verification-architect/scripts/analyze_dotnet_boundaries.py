@@ -9,17 +9,22 @@ from pathlib import Path
 
 EXCLUDED = {".git", ".github", ".claude", ".lake", ".vs", "bin", "obj", "node_modules", "packages"}
 PATTERNS = {
-    "TLA_PLUS_DISTRIBUTED": r"\b(MassTransit|RabbitMQ|Kafka|ServiceBus|Outbox|Saga|Idempotency|RetryPolicy|Polly|RowVersion|HttpClient)\b",
-    "COYOTE_CONCURRENCY": r"\b(async\s+Task|Task\.WhenAll|Task\.WhenAny|SemaphoreSlim|Channel|ConcurrentDictionary|Interlocked|CancellationToken|lock|BackgroundService|IHostedService)\b",
-    "LEAN4_PURE_CORE": r"\b(readonly\s+record\s+struct|FormalCore|decimal|Fee|Rate|Interest|Ledger|Balance|Settlement|Transition)\b",
-    "FSCHECK_PROPERTY": r"\b(JsonSerializer|XmlSerializer|Parse|TryParse|Span|ReadOnlySpan|ToDto|ToDomain|Mapper|Normalize|Validate)\b",
-    "IO_SHELL": r"\b(DbContext|SqlConnection|NpgsqlConnection|ControllerBase|DbTransaction|IDbConnection|MapPost|MapGet|HttpClient)\b",
+    "TLA_PLUS_DISTRIBUTED": r"\b(?:MassTransit|RabbitMQ|Kafka|ServiceBus|RetryPolicy|PublishAsync|SubscribeAsync|Outbox|Saga)\b",
+    "COYOTE_CONCURRENCY": r"\b(?:async\s+Task|Task\.(?:WhenAll|WhenAny|Run)|SemaphoreSlim|Channel|ConcurrentDictionary|Interlocked|CancellationToken|lock)\b",
+    "LEAN4_PURE_CORE": r"\b(?:record|FormalCore(?:Attribute)?|readonly\s+struct|static\s+[\w<>?]+\s+\w+\s*\(|switch|Math\.(?:Clamp|Max|Min)|OrderBy|Aggregate)\b",
+    "FSCHECK_PROPERTY": r"\b(?:JsonSerializer|XmlSerializer|Parse|TryParse|Span|ReadOnlySpan|Serialize|Deserialize|Normalize|Validate|Sort|OrderBy|Distinct|Select|Where)\b",
+    "IO_SHELL": r"\b(?:DbContext|SqlConnection|NpgsqlConnection|ControllerBase|DbTransaction|IDbConnection|MapPost|MapGet|HttpClient|FileStream|StreamReader|StreamWriter|Socket|(?:Directory|File|Console)\s*\.\s*\w+)\b",
+    "TIME_RANDOM": r"\b(?:(?:DateTimeOffset|DateTime)\.(?:Now|UtcNow|Today)|TimeProvider\.System|Random(?:\.Shared)?|Guid\.NewGuid|Stopwatch\.GetTimestamp)\b",
+    "MUTABLE_STATE": r"\bset\s*;|\.(?:Add|Remove|Clear|Enqueue|Dequeue|Push|Pop|Sort)\s*\(|\+\+|--|\+=|-=|\bstatic\s+(?!readonly\b|const\b)\w+\s+\w+\s*[=;]",
 }
 ADVICE = {
-    "TLA_PLUS_DISTRIBUTED": "TLA+ para entrega, ordem de eventos e recuperação.",
-    "COYOTE_CONCURRENCY": "Coyote para os pontos de disputa entre tarefas.",
-    "LEAN4_PURE_CORE": "Lean 4 e FsCheck para regras e invariantes.",
-    "FSCHECK_PROPERTY": "FsCheck para round-trip, parsing ou transformação.",
+    "TLA_PLUS_DISTRIBUTED": "Identificar componentes, ordem observável e hipóteses de falha.",
+    "COYOTE_CONCURRENCY": "Verificar se duas tarefas disputam estado ou recursos.",
+    "LEAN4_PURE_CORE": "Examinar funções determinísticas e invariantes para Lean e FsCheck.",
+    "FSCHECK_PROPERTY": "Formular propriedade de forma, transformação ou round-trip.",
+    "TIME_RANDOM": "Passar instante, duração ou sorteio ao núcleo como dados explícitos.",
+    "MUTABLE_STATE": "Identificar quem escreve, quem observa e se a mutação é compartilhada.",
+    "IO_SHELL": "Localizar o adaptador responsável pelo efeito externo.",
 }
 MARKER = re.compile(r"\[\s*FormalCore(?:Attribute)?\s*\]")
 FLOAT = re.compile(r"\b(?:float|double)\b")
@@ -46,7 +51,7 @@ def scan(root):
     projects, entries = [], []
     for path in files(root):
         name = path.relative_to(root).as_posix()
-        if path.suffix == ".csproj":
+        if path.suffix.lower() in {".csproj", ".vbproj", ".fsproj"}:
             projects.append(name)
         if path.suffix != ".cs":
             continue
@@ -55,16 +60,20 @@ def scan(root):
         hits = {k: v for k, v in hits.items() if v}
         if not hits:
             continue
-        mixed = "IO_SHELL" in hits and "LEAN4_PURE_CORE" in hits
+        core = "LEAN4_PURE_CORE" in hits or "FSCHECK_PROPERTY" in hits
+        mixed = core and "IO_SHELL" in hits
+        mixed_effects = core and bool({"IO_SHELL", "TIME_RANDOM", "COYOTE_CONCURRENCY"} & hits.keys())
         advice = [msg for k, msg in ADVICE.items() if k in hits and
-                  not (mixed and k == "LEAN4_PURE_CORE")]
-        if mixed:
-            advice.insert(0, "Revisar separação entre núcleo puro e I/O.")
-        entries.append(dict(file=name, signals=hits, mixed_core_and_io=mixed,
+                  not (mixed_effects and k == "LEAN4_PURE_CORE")]
+        if mixed_effects:
+            advice.insert(0, "Revisar a fronteira entre decisão e efeitos neste arquivo.")
+        entries.append(dict(file=name, signals=hits, mixed_core_and_io=mixed, mixed_core_and_effects=mixed_effects,
                             forbidden_float_in_formal_core=bool(MARKER.search(code) and FLOAT.search(code)),
                             recommendations=advice))
-    summary = dict(total_csproj=len(projects), analyzed_cs_with_signals=len(entries),
+    summary = dict(total_projects=len(projects),
+                   total_csproj=sum(p.lower().endswith(".csproj") for p in projects), analyzed_cs_with_signals=len(entries),
                    mixed_core_io_files=sum(e["mixed_core_and_io"] for e in entries),
+                   mixed_core_effect_files=sum(e["mixed_core_and_effects"] for e in entries),
                    float_violations=sum(e["forbidden_float_in_formal_core"] for e in entries))
     return dict(root=str(root.resolve()), summary=summary, projects=projects, files=entries)
 
@@ -80,8 +89,13 @@ def audit(formal, src):
     for path in files(src):
         if path.suffix == ".cs":
             code = source(path)
-            if MARKER.search(code) and FLOAT.search(code):
-                errors.append(f"{path}: float/double em arquivo com [FormalCore]")
+            if MARKER.search(code):
+                if FLOAT.search(code):
+                    errors.append(f"{path}: float/double em arquivo com [FormalCore]")
+                for category in ("IO_SHELL", "TIME_RANDOM"):
+                    match = re.search(PATTERNS[category], code)
+                    if match:
+                        errors.append(f"{path}: revisar {match.group()} em arquivo com [FormalCore]")
     if errors:
         raise ValueError("\n".join(errors))
     print("Auditoria formal concluída.")

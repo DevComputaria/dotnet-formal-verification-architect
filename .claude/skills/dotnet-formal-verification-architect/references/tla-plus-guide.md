@@ -1,13 +1,13 @@
-# TLA+ para liquidação distribuída
+# TLA+ para protocolos e ordem de eventos
 
-No exemplo, autorizar atualiza o estado e grava a intenção na outbox em um passo atômico. Consumir registra a chave e incrementa o efeito em outro passo atômico. Uma transação tem uma única intenção de liquidação, portanto seu ID basta como chave. Se o domínio admite múltiplos eventos por transação, use uma chave composta.
+## Quando usar
 
-TLC escolhe qualquer transação habilitada a cada passo. Redeliver representa uma entrega duplicada já reconhecida e incrementa apenas o contador de reenvios. O cenário explora duas transações e até duas reentregas por transação. Done permite que a execução permaneça em repouso após o processamento. TypeOK verifica os domínios, SettledRequiresIdempotencyKey exige o registro da chave e AtMostOnce limita o número de efeitos.
+Use para propriedades que dependem de passos em componentes distintos, inclusive ordem, recuperação e progresso. Identifique os estados externamente observáveis e diferencie segurança (“nunca ocorre”) de vivacidade (“eventualmente ocorre”).
 
-Para representar uma gravação em dois bancos, divida o passo atômico, acrescente falhas entre as gravações e verifique novamente. Para progresso eventual, declare a propriedade temporal desejada e justifique a hipótese de fairness do consumidor. Guarde o traço do TLC e transforme a sequência observável em cenário C#.
+## Como aplicar
 
-[Documentação das ferramentas TLA+](https://docs.tlapl.us/)
+Descreva estado inicial, ações atômicas e próximos estados. Modele a perda, repetição ou reordenação que estiver dentro do contrato. Especifique invariantes e, para progresso, as hipóteses de fairness. No TLC, fixe domínios finitos e registre estados distintos, profundidade alcançada e término. No Apalache, registre também o comprimento de execução analisado. Justifique os limites pela interação que tornam alcançável. Traduza cada passo do contraexemplo em uma chamada ou efeito observável no serviço. [TLC](https://docs.tlapl.us/using:tlc:start)
 
-## Reproduzir um traço no serviço .NET
+## Exemplo
 
-Edite o modelo TLA+ ou PlusCal na extensão de VS Code e execute TLC com a configuração versionada. Para levar um contraexemplo para o serviço, mapeie cada ação a um comando observável (entregar, persistir, confirmar ou repetir), preserve os IDs e a ordem causal e verifique os efeitos da implementação após cada passo. Use adaptadores em memória e Coyote quando o passo depender de duas tarefas locais. Registre quais passos atômicos do modelo correspondem a várias operações C#. Esse mapeamento explícito define o alcance da evidência de conformidade. [Extensão TLA+ para VS Code](https://github.com/tlaplus/vscode-tlaplus) · [TLC](https://docs.tlapl.us/using:tlc:start)
+Em um cache replicado, um leitor pode receber duas revisões em ordem inversa. Com dois nós e duas revisões distintas já é possível procurar um traço em que o leitor volta a uma revisão anterior. Para exercitar outro protocolo, o exemplo Settlement usa duas transações e reentregas limitadas. [Modelo e configuração de Settlement](../templates/examples/settlement/formal/tla/)

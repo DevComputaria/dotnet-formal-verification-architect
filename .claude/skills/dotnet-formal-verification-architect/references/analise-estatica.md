@@ -1,6 +1,12 @@
 # Análise estática e formatação de C#
 
-Use diagnósticos Roslyn no build para dar feedback por arquivo e linha. Para o núcleo financeiro, associe cada regra ao risco que ela cobre. A ausência de diagnósticos tem um alcance diferente de um teorema sobre conservação de saldo ou de uma exploração de agendamentos.
+## Quando usar
+
+Use diagnósticos Roslyn no build para dar feedback por arquivo e linha. Para um núcleo marcado, associe cada regra ao risco que ela cobre. A ausência de diagnósticos tem um alcance diferente de um teorema sobre conservação de saldo ou de uma exploração de agendamentos.
+
+## Como aplicar
+
+A triagem e o gate textual operam por arquivo e também podem encontrar comentários. Para verificar dependências indiretas, inspecione chamadas e configure um analyzer Roslyn com regras explícitas no build. O atributo sozinho não demonstra pureza.
 
 | Ferramenta | Quando usar | Como avaliar o resultado |
 |---|---|---|
@@ -11,7 +17,7 @@ Use diagnósticos Roslyn no build para dar feedback por arquivo e linha. Para o 
 | CSharpier | Formatação uniforme por impressor opinativo | Fixe a versão da ferramenta e aplique o mesmo comando localmente e no CI. [CLI](https://csharpier.com/docs/CLI) |
 | dotnet format | Formatação e correções disponíveis conforme a configuração da solução | Use os subcomandos whitespace, style ou analyzers para delimitar a alteração. [CLI do SDK](https://learn.microsoft.com/dotnet/core/tools/dotnet-format) |
 
-## Exemplo optativo por solução
+## Exemplo
 
 Em projetos SDK recentes, use Directory.Build.props para padronizar a análise e .editorconfig para promover diagnósticos individuais. Em projetos com Central Package Management, mantenha a versão de Roslynator em Directory.Packages.props. O exemplo abaixo usa versionamento direto.
 

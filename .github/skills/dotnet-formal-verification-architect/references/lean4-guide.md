@@ -1,11 +1,13 @@
-# Lean 4 para o núcleo puro
+# Lean 4 para invariantes locais
 
-Leia primeiro CoreSpec/Spec.lean. Absorbing quantifica sobre todo comando. ConservesBalance compara a soma em centavos e SourceSolvent exige saldo de origem não negativo. CoreSpec/Model.lean define a função total step e a transferência com erro explícito. Em CoreSpec/Proofs.lean, transfer_safe vale para toda execução bem-sucedida, inclusive com destino inicialmente negativo.
+## Quando usar
 
-Use análise por casos para os estados Settled e Cancelled. Use decide em proposições decidíveis concretas e omega para desigualdades lineares sobre Int e Nat. simp reduz definições e igualdades. aesop e grind podem encurtar buscas estruturais e equacionais quando disponíveis na ferramenta fixada. Mantenha as táticas na camada de prova.
+Use quando uma transição, cálculo ou transformação deve preservar uma propriedade para todos os valores que satisfazem uma precondição. Decida se os inteiros são ilimitados, modulares ou sujeitos a overflow com erro.
 
-O executável oracle enumera a matriz de quatro estados por três comandos e extrai os resultados do próprio step. O build de CI regenera o JSON e compara com a cópia versionada antes dos testes diferenciais. O exemplo usa BigInteger no C# para representar centavos compatíveis com Int. Ao integrar long ou decimal, modele overflow, escala e arredondamento.
+## Como aplicar
 
-Para um oráculo aritmético de alto volume, uma alternativa é compilar o modelo com o backend C do Lean. Defina uma ABI estável que traduza tipos e gerencie a inicialização do runtime e o ciclo de vida dos objetos antes de chamar a biblioteca via LibraryImport. A ponte executável deste pacote usa JSON.
+Separe os tipos e predicados da implementação executável e das provas que os conectam. Modele erros e transições com funções totais. Para estados terminais, quantifique sobre todos os comandos. Use casos e simp para estrutura, decide para proposições concretas decidíveis e omega para aritmética linear de Nat ou Int. Guarde revisão, enunciado, axiomas e saída da compilação. Compare o C# usado pelo projeto com um oráculo extraído da função provada. [Referência Lean](https://lean-lang.org/doc/reference/latest/)
 
-[Referência da linguagem Lean](https://lean-lang.org/doc/reference/latest/)
+## Exemplo
+
+O núcleo genérico prova que um sinal observado permanece verdadeiro e que repetir uma observação é idempotente. A tabela JSON provém da função que aparece nos teoremas. Em um modelo maior, o caso Settlement separa Spec, Model e Proofs e usa BigInteger no C# para corresponder aos centavos inteiros do modelo. [Núcleo mínimo](../templates/generic-core/) · [Provas em camadas](../templates/examples/settlement/formal/lean/CoreSpec/)

@@ -1,7 +1,7 @@
 {
   "name": "@devcomputaria/dotnet-formal-verification-architect",
   "version": "0.1.2",
-  "description": "Skill de verificação formal para .NET com TLA+, Lean 4, FsCheck e Microsoft Coyote",
+  "description": "Triagem de fronteiras e verificação de propriedades em projetos .NET com evidência rastreável",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DevComputaria/dotnet-formal-verification-architect.git"

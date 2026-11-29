@@ -1,6 +1,6 @@
 # Dotnet Formal Verification Architect
 
-Skill em português para GitHub Copilot e Claude Code. O exemplo acompanha uma liquidação desde a entrega duplicada de uma mensagem até a decisão de estado e a atualização de saldo.
+Skill em português para GitHub Copilot e Claude Code. Analisa fronteiras em projetos .NET, orienta a extração do núcleo puro e escolhe a ferramenta pelo tipo de propriedade. Cada resultado remete à propriedade, ao código verificado e aos limites da verificação.
 
 ## Instalação pelo GitHub Packages
 
@@ -38,24 +38,13 @@ As cópias de repositório ficam em .github/skills/ e .claude/skills/. No perfil
 
 ## Primeiro uso
 
-Peça ao agente “Use dotnet-formal-verification-architect para verificar se uma entrega duplicada pode liquidar duas vezes”. Para executar a triagem diretamente, use Python 3.8+.
+Peça ao agente “Identifique a decisão pura desta API, localize as dependências do relógio e proponha uma propriedade refutável para a coleção retornada”. O scanner Python 3.8+ produz sinais textuais para C#. A triagem de fontes F# e VB requer revisão dos módulos e dos chamadores.
 
 ```bash
 skill=.github/skills/dotnet-formal-verification-architect
 python3 "$skill/scripts/analyze_dotnet_boundaries.py" --root . --format markdown
-# Auditar o exemplo incluído
-bash "$skill/scripts/audit_formal_gates.sh" "$skill/templates/formal" "$skill/templates/src"
 ```
 
-No PowerShell, execute o mesmo gate com `pwsh -File .github/skills/dotnet-formal-verification-architect/scripts/audit_formal_gates.ps1 -FormalRoot formal -SourceRoot src` a partir da solução. Os dois gates usam Python 3 e retornam código de saída diferente de zero em falhas.
+Parta do [núcleo genérico](.github/skills/dotnet-formal-verification-architect/templates/generic-core/README.md) para provar a propriedade, gerar um oráculo e confrontá-lo com o código C#. O [playbook](.github/skills/dotnet-formal-verification-architect/references/cicd-playbook.md) contém a ficha de evidência. Há um [exemplo de ordenação](.github/skills/dotnet-formal-verification-architect/templates/examples/ordering/README.md) e um [caso integrado de Settlement](.github/skills/dotnet-formal-verification-architect/templates/examples/settlement/).
 
-## Exemplo executável
-
-Com .NET 8, Java e elan instalados, entre na pasta templates/ da skill. O projeto fixa Lean 4.19.0 no arquivo lean-toolchain. Os testes de propriedade incluem a tabela de decisão gerada para permitir execução independente.
-
-```bash
-(cd formal/lean && lake build && lake exe oracle > transitions.json)
-dotnet test tests/PropertyTests -c Release
-```
-
-Os comandos de TLC, instrumentação de Coyote e comparação do oráculo estão no [workflow de exemplo](.github/skills/dotnet-formal-verification-architect/templates/formal-gates.yml). Para ativá-lo no repositório de destino, siga o [playbook de CI/CD](.github/skills/dotnet-formal-verification-architect/references/cicd-playbook.md). O [guia da skill](.github/skills/dotnet-formal-verification-architect/SKILL.md) indica qual ferramenta aplicar a cada fronteira.
+A partir da versão 0.2.0, os arquivos antes distribuídos em templates/{formal,src,tests} e templates/formal-gates.yml ficam em templates/examples/settlement/. Os instaladores mesclam arquivos. Em instalações anteriores, confira se há adaptações locais antes de remover as cópias antigas.

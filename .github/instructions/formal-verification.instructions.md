@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.cs,**/*.csproj,**/*.tla,**/*.cfg,**/*.lean"
+applyTo: "**/*.cs,**/*.fs,**/*.vb,**/*.csproj,**/*.fsproj,**/*.vbproj,**/*.tla,**/*.cfg,**/*.lean,**/*.dfy"
 ---
 
-Consulte [.github/skills/dotnet-formal-verification-architect/SKILL.md](../skills/dotnet-formal-verification-architect/SKILL.md) ao alterar regras verificadas. Isole banco, transporte e relógio do núcleo puro. Use tipos exatos para centavos e marque os arquivos de domínio auditados com [FormalCore]. Modele protocolos em TLA+, prove invariantes de domínio em Lean, compare o modelo e o C# com FsCheck e explore tarefas concorrentes com Coyote. Compile as provas e registre limites e resultados dos testes.
+Ao alterar uma regra verificada, localize o estado, a decisão e os efeitos observáveis. Extraia uma operação determinística e represente I/O, relógio, aleatoriedade e concorrência na fronteira. Escolha a ferramenta pelo tipo de propriedade e siga o [guia da skill](../skills/dotnet-formal-verification-architect/SKILL.md). Use [FormalCore] para identificar os arquivos C# sujeitos à auditoria. Regenere o oráculo quando aplicável. Registre propriedade, revisão, símbolo, método, resultado, comando, hipóteses, limites e artefato.
